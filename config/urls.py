@@ -1,7 +1,30 @@
-from django.urls import path
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
 from setlistApp import views
+from setlistApp.api_views import BandaViewSet, TarifaViewSet, TicketReproduccionViewSet
+
+# Router automático para los endpoints CRUD de la API RESTful
+router = DefaultRouter()
+router.register(r'bandas', BandaViewSet, basename='api-bandas')
+router.register(r'tarifas', TarifaViewSet, basename='api-tarifas')
+router.register(r'tickets', TicketReproduccionViewSet, basename='api-tickets')
 
 urlpatterns = [
+    # --- RUTAS API RESTFUL (EVALUACIÓN SUMATIVA 4) ---
+    path('api/', include(router.urls)),
+
+    # Autenticación JWT (Access y Refresh Token)
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+
+    # Documentación Interactiva Swagger / OpenAPI
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+
+    # --- RUTAS APLICACIÓN WEB (EVALUACIÓN SUMATIVA 3) ---
     # Inicio y Redirección
     path('', views.dashboard_view, name='home'),
     path('dashboard/', views.dashboard_view, name='dashboard'),
